@@ -56,5 +56,11 @@ function error_(line, message)
 end
 
 --------------------------------------------------------------------
+local tt = require("TokenType") 
+require "dbg";
 
-main()
+--tt = {[1]="A",[2]="B",[3]="C"}
+print_tbl(tt)
+print_tbl2(tt)
+print(string.format("tt[1]=%s",tt[1]))
+--main()
