@@ -1,14 +1,19 @@
+require "Scanner"
+--require "scanner2"
+require "dbg"
+
 hadError = false
 
 local function run(line)
-	print("running ... :" .. line)
+	scanTokens(line)
+
 end
 
 --------------------------------------------------------------------
 
 local function runPrompt()
 	repeat
-		io.write(">")
+		io.write("lox>")
 		line = io.read("*line")
 		if line == "" then
 			break
@@ -56,11 +61,7 @@ function error_(line, message)
 end
 
 --------------------------------------------------------------------
-local tt = require("TokenType") 
-require "dbg";
+--local tt = require("TokenType") 
 
---tt = {[1]="A",[2]="B",[3]="C"}
-print_tbl(tt)
-print_tbl2(tt)
-print(string.format("tt[1]=%s",tt[1]))
 --main()
+run("assa")
