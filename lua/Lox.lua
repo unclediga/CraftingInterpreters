@@ -61,7 +61,5 @@ function error_(line, message)
 end
 
 --------------------------------------------------------------------
---local tt = require("TokenType") 
+main()
 
---main()
-run("assa")
