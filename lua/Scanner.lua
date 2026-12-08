@@ -32,12 +32,50 @@ function addToken(tokenType, ps)
 	
 end
 
-function scanToken()
+function isDigit(c)
+  return c >= '0' and c <= '9'
+end
 
+function isAlfa(c)
+  return c >= 'a' and c <= 'z' or c >= 'A' and c <= 'Z'
+end
+
+function Number()
+  local c
+  repeat 
+    c = advance();
+  until not isDigit(c) or isAtEnd()
+  current = current - 1
+  return string.sub(src,start,current - 1) 
+end
+
+function String()
+  local c
+  while not isAtEnd() do
+    c = advance();
+    if c == '"' then
+      return string.sub(src,start + 1,current - 2) 
+    end   
+  end  
+  return "UNCLOSED"
+end
+
+
+function Identifier()
+  local c
+  repeat 
+    c = advance();
+  until not (isDigit(c) or isAlfa(c)) or isAtEnd()
+  current = current - 1
+  return string.sub(src,start,current - 1) 
+end
+
+
+function scanToken()
   -- Literals.
   IDENTIFIER = "id"
-  STRING = "string"
-  NUMBER = "number"
+  STRING = "str"
+  NUMBER = "num"
 
   c = advance();
   if c == '{' then
@@ -93,8 +131,12 @@ function scanToken()
   elseif c == ' ' or c == '\r'  or c == '\t' then
   elseif c == '\n' then 
     line = line + 1 
-  else  
-    addToken(STRING, c ) 
+  elseif isDigit(c) then
+    addToken(NUMBER, Number())  
+  elseif c == '"' then
+    addToken(STRING, String())  
+  elseif isAlfa(c) then
+      addToken(IDENTIFIER, Identifier() ) 
 	end
   
 end
@@ -109,7 +151,7 @@ function scanTokens(_src)
 end
 
 function printToken(t)
-  if t[1] == 'string' or t[1] == 'number' or t[1] == 'id' then
+  if t[1] == STRING or t[1] == NUMBER or t[1] == IDENTIFIER then
     print(t[1].." (" .. t[2] .. ")")
   else
     print(t[1])
@@ -121,7 +163,7 @@ function printTokens()
     printToken(v)
   end
 end  
-src = "{A(S!=S)!A} >= BESSA <= DESA == (1 = = 2)"
+src = "{A(S!=S)!A} >= \"BESSA\" <= DESA == (123 = = 21)234!\n 123+321\n \"STRING\";"
 scanTokens(src)
 printTokens()
 local Token = require "Token"
