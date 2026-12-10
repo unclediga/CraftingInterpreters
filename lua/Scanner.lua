@@ -1,4 +1,5 @@
 require("TokenType")
+Token = require("Token")
 
 local src
 local Tokens = {}
@@ -25,9 +26,9 @@ end
 
 function addToken(tokenType, ps)
   if ps == nil then
-      table.insert(Tokens,#Tokens+1,{tokenType,"",tokenType,line})  
+      table.insert(Tokens,#Tokens+1, Token:new(tokenType,"",tokenType,line))
   else
-      table.insert(Tokens,#Tokens+1,{tokenType,ps,string.sub(src, start,current-1),line})  
+      table.insert(Tokens,#Tokens+1,Token:new(tokenType,ps,string.sub(src, start,current-1),line))  
   end
 	
 end
@@ -38,6 +39,11 @@ end
 
 function isAlfa(c)
   return c >= 'a' and c <= 'z' or c >= 'A' and c <= 'Z'
+end
+
+function isAlfaDigit(c)
+  return isDigit(c) or isAlfa(c)
+  
 end
 
 function Number()
@@ -65,7 +71,7 @@ function Identifier()
   local c
   repeat 
     c = advance();
-  until not (isDigit(c) or isAlfa(c)) or isAtEnd()
+  until not isAlfaDigit(c) or isAtEnd()
   current = current - 1
   return string.sub(src,start,current - 1) 
 end
@@ -151,10 +157,14 @@ function scanTokens(_src)
 end
 
 function printToken(t)
-  if t[1] == STRING or t[1] == NUMBER or t[1] == IDENTIFIER then
-    print(t[1].." (" .. t[2] .. ")")
+  if type(t) == "table" then
+    if t.type == STRING or t.type == NUMBER or t.type == IDENTIFIER then
+      print(t.type.." (" .. t.lexeme .. ")")
+    else
+      print(t.type.." (" .. t.lexeme .. ") : " .. t.object)
+    end
   else
-    print(t[1])
+    print("UNDEFINED TOKEN")
   end
 end
 
@@ -166,6 +176,3 @@ end
 src = "{A(S!=S)!A} >= \"BESSA\" <= DESA == (123 = = 21)234!\n 123+321\n \"STRING\";"
 scanTokens(src)
 printTokens()
-local Token = require "Token"
-local t1 = Token:new("TYPE1","")
---print(t1:prn())

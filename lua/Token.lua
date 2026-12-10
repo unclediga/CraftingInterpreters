@@ -1,7 +1,7 @@
-t1 = { f1 =1, f2 = 2   }
+local t1 = { }
 
 t1.prn = function(t)  
-  dsc = "table {" .. "\n"
+  local dsc = "table {" .. "\n"
   for k,v in pairs(t) do
     if type(v) ~= "function" then
       dsc = dsc .. "  " .. k .." = " ..v .. "\n"
@@ -10,8 +10,18 @@ t1.prn = function(t)
   return dsc .. "}"
 end  
 
-t1.new = function(t, type, lexeme)  
-  return setmetatable({["type"] = type, ["lexeme"] = lexeme}, {__index=t1})
+t1.new = function(t,  type, obj, lexeme, line)  
+  return setmetatable(
+    { 
+      ["type"] = type,
+      ["object"] = obj,
+      ["lexeme"] = lexeme,
+      ["line"] = line
+    },
+    {
+      __index=t1
+    }
+  )
 end  
 
 return t1
